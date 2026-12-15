@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splitbrain — break Raft, then watch a linearizability checker catch it</title>
+<meta name="description" content="A deterministic Raft simulator in your browser: inject partitions and crashes, plant real consensus bugs, and let a Jepsen-style linearizability checker and safety monitors find them. Zero dependencies.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">⚡ Splitbrain</span><span class="tag">break Raft in your browser, then watch a linearizability checker catch it</span></div>
+  <nav class="links">
+    <a href="tests/" target="_blank" rel="noopener">Tests</a>
+    <a href="https://github.com/tochpita/splitbrain" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <aside class="side">
+    <section class="card">
+      <h2>Time</h2>
+      <div class="btnrow">
+        <button id="play" class="primary">❚❚ Pause</button>
+        <button id="step">Step 10 ms</button>
+      </div>
+      <label class="speed">Speed
+        <select id="speed">
+          <option value="0.02">0.02×</option>
+          <option value="0.05">0.05×</option>
+          <option value="0.1" selected>0.1×</option>
+          <option value="0.25">0.25×</option>
+          <option value="1">1×</option>
+        </select>
+      </label>
+      <div class="clock"><span id="clock">t = 0 ms</span> · seed <input id="seed" type="number" value="1" min="1"> <button id="reset" title="Restart from this seed">↺</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Faults</h2>
+      <div class="grid2">
+        <button id="isolate">Isolate leader</button>
+        <button id="split">Split 2 | 3</button>
+        <button id="crashLeader">Crash leader</button>
+        <button id="heal">Heal all</button>
+      </div>
+      <label class="check"><input type="checkbox" id="chaos"> Chaos monkey (random faults)</label>
+      <p class="hint">Click a node to crash or restart it.</p>
+    </section>
+
+    <section class="card">
+      <h2>Plant a bug</h2>
+      <div id="bugs"></div>
+    </section>
+
+    <section class="card">
+      <h2>Hunt</h2>
+      <p class="hint">Fuzz seeds with the chaos monkey and the bugs above until a monitor or the linearizability checker fails, then replay the failing run.</p>
+      <button id="hunt" class="wide primary">Hunt for a failing seed</button>
+      <div id="huntOut" class="huntout"></div>
+    </section>
+  </aside>
+
+  <section class="center">
+    <div class="clusterwrap">
+      <svg id="cluster" viewBox="0 0 520 400" aria-label="Raft cluster"></svg>
+      <div class="legend">
+        <span><i class="dot leader"></i>leader</span><span><i class="dot candidate"></i>candidate</span><span><i class="dot follower"></i>follower</span><span><i class="dot down"></i>crashed</span>
+        <span class="sep"></span>
+        <span><i class="msg rv"></i>RequestVote</span><span><i class="msg ae"></i>AppendEntries</span><span><i class="msg fwd"></i>forwarded client request</span><span><i class="msg hb"></i>heartbeat / reply</span><span><i class="msg lost"></i>lost</span>
+      </div>
+    </div>
+    <div class="logs">
+      <h2>Logs <span class="dim">— colour = term · filled = committed · outlined = not yet committed</span></h2>
+      <svg id="logs" viewBox="0 0 760 146"></svg>
+    </div>
+    <div class="history">
+      <div class="histhead">
+        <h2>Client history <span class="dim">— each bar runs from request to reply · <b class="q">?</b> = timed out, outcome unknown</span></h2>
+        <button id="check" class="primary">Check linearizability</button>
+      </div>
+      <svg id="timeline" viewBox="0 0 760 166"></svg>
+      <div id="verdict" class="verdict"></div>
+    </div>
+  </section>
+
+  <aside class="feed">
+    <h2>Monitors</h2>
+    <div id="monitors" class="monitors"></div>
+    <h2>Events</h2>
+    <div id="events" class="events"></div>
+  </aside>
+</main>
+
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

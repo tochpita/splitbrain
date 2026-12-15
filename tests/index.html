@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Splitbrain tests</title>
+<style>
+  body { background: #0f1115; color: #dde1e8; font: 13px/1.6 ui-monospace, Consolas, monospace; padding: 20px; }
+  .ok { color: #5fd08a; } .bad { color: #ff5d6c; } .dim { color: #7d8594; }
+  h1 { font-size: 16px; }
+</style>
+</head>
+<body>
+<h1>Splitbrain test suite</h1>
+<div id="summary">running…</div>
+<div id="list"></div>
+<script src="../sim.js"></script>
+<script src="runner.js"></script>
+<script>
+  setTimeout(() => {
+    const t0 = performance.now();
+    const results = runSplitbrainTests(Splitbrain);
+    const ms = performance.now() - t0;
+    const passed = results.filter((r) => r.ok).length;
+    const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    document.getElementById("summary").innerHTML =
+      `<p class="${passed === results.length ? "ok" : "bad"}">${passed} / ${results.length} passed <span class="dim">in ${ms.toFixed(0)} ms</span></p>`;
+    document.getElementById("list").innerHTML = results.map((r) =>
+      `<div><span class="${r.ok ? "ok" : "bad"}">${r.ok ? "✓" : "✖"}</span> ${esc(r.name)} <span class="dim">${esc(r.detail)}</span></div>`).join("");
+    window.sbTestResults = { passed, total: results.length, ms, failed: results.filter((r) => !r.ok) };
+  }, 50);
+</script>
+</body>
+</html>
